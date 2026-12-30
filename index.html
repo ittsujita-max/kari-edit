@@ -11,7 +11,7 @@ button:active{background:#454b57}button:focus-visible{outline:2px solid var(--me
 #app{height:100dvh;display:grid;grid-template-columns:minmax(300px,32%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto 116px;grid-template-areas:"bar bar" "list view" "keys view" "keys tl";padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #bar{grid-area:bar;display:flex;gap:8px;align-items:center;padding:6px 10px}
 #tc{font:600 20px/1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}#src{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-#view{grid-area:view;position:relative;background:#000;overflow:hidden;min-height:0}
+#view{touch-action:none;-webkit-touch-callout:none;grid-area:view;position:relative;background:#000;overflow:hidden;min-height:0}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}video.on{visibility:visible}
 #cap{position:absolute;left:4%;right:4%;top:5%;text-align:center;font-weight:800;font-size:clamp(15px,2.3vw,26px);text-shadow:0 0 4px #000,0 0 4px #000,0 2px 6px #000;pointer-events:none}
 #full{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;padding:0 4%;line-height:1.2;white-space:nowrap}#full[hidden]{display:none}
@@ -80,7 +80,7 @@ function unlock(v){if(v.c==null){const g=L.find(g=>g.c>=0);if(!g)return;src(v,g.
 let cardAt=0,cardPos=0;
 function enter(k){const n=L[k];if(!n){pos=total-1;return stop()}pos=n.s;if(n.c<0){V.forEach(v=>v.pause());cardPos=pos;cardAt=performance.now();ready();return}
  const w=V[1-cur];if(w.c!==n.c||Math.abs(w.currentTime-(n.i+.5)/FPS)>.1)goto(w,n.c,n.i);w.playbackRate=rate;w.muted=rate>2;V[cur].pause();cur=1-cur;V.forEach((x,i)=>x.classList.toggle('on',i==cur));w.play().catch(playErr);ready()}
-function start(r){rate=r;const v=V[cur],card=L[segAt(pos)].c<0;if(r>0){if(!unlocked){unlocked=true;unlock(V[1-cur]);if(card)unlock(v)}else ready();if(card){V.forEach(x=>x.pause());cardPos=pos;cardAt=performance.now()}else{v.playbackRate=r;v.muted=r>2;v.play().catch(playErr)}}else{V.forEach(x=>x.pause());revT=performance.now()}dirty=true}
+function start(r){rate=r;const v=V[cur],card=L[segAt(pos)].c<0;if(r>0){if(!unlocked){unlocked=true;unlock(V[1-cur]);if(card)unlock(v)}else ready();if(card){V.forEach(x=>x.pause());cardPos=pos;cardAt=performance.now()}else{v.playbackRate=r;v.muted=r>2;v.play().catch(e=>{if(e.name=='NotAllowedError'&&!v.muted){v.muted=true;v.play().catch(playErr)}else playErr(e)})}}else{V.forEach(x=>x.pause());revT=performance.now()}dirty=true}
 function playErr(e){if(e.name=='AbortError')return;stop();note('再生できませんでした')}
 function stop(){if(!rate)return;rate=0;V.forEach(v=>v.pause());show();save()}
 function toggle(){if(rate)stop();else{if(pos>=total-1){pos=0;show()}start(1)}}
@@ -146,6 +146,12 @@ $('xReset').onclick=()=>{snap();fresh();$('exp').hidden=true;changed();note('最
 // ---------- input ----------
 const tap=(i,f)=>$(i).addEventListener('click',f);tap('kPrev',trimPrev);tap('kNext',trimNext);tap('kSplit',split);tap('kUndo',undo);tap('kPlay',toggle);tap('kDel',delClip);tap('kRedo',redo);tap('kRev',()=>shuttle(-1));tap('kFwd',()=>shuttle(1));tap('bMemo',()=>openMemo());tap('bIn',()=>zoom(1.6));tap('bOut',()=>zoom(1/1.6));
 function zoom(k){ppf=Math.max(.002,Math.min(8,ppf*k));dirty=true}
+// Picture: tap = play/stop, hold right = 2x forward, hold left = 2x rewind; letting go returns to what it was doing.
+const VW=$('view');let hold=null;
+VW.addEventListener('pointerdown',e=>{if(!P||hold||e.button)return;VW.setPointerCapture(e.pointerId);const b=VW.getBoundingClientRect(),dir=e.clientX-b.left<b.width/2?-1:1,h=hold={id:e.pointerId,x:e.clientX,y:e.clientY,was:rate};h.t=setTimeout(()=>{h.on=1;if(h.was<0||dir<0&&rate)stop();start(2*dir)},350)});
+VW.addEventListener('pointermove',e=>{const h=hold;if(h&&h.id==e.pointerId&&!h.on&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>14){clearTimeout(h.t);h.off=1}});
+const drop=e=>{const h=hold;if(!h||h.id!=e.pointerId)return;hold=null;clearTimeout(h.t);if(h.on){stop();if(h.was>0&&pos<total-1)start(h.was)}else if(!h.off&&e.type=='pointerup')toggle()};
+VW.addEventListener('pointerup',drop);VW.addEventListener('pointercancel',drop);VW.addEventListener('contextmenu',e=>e.preventDefault());
 const pt=new Map();let gap=0,acc=0,moved=0;
 C.addEventListener('pointerdown',e=>{C.setPointerCapture(e.pointerId);pt.set(e.pointerId,e.clientX);acc=pos;moved=0;gap=0;stop()});
 C.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId);pt.set(e.pointerId,e.clientX);if(pt.size==2){const[a,b]=[...pt.values()],g=Math.abs(a-b);if(gap)zoom(g/gap);gap=g;moved=99;return}moved+=Math.abs(e.clientX-o);acc=Math.max(0,Math.min(total-1,acc-(e.clientX-o)/ppf));if(moved>4){pos=Math.round(acc);show()}});
