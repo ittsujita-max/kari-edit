@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>仮編</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="仮編"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#14161a">
+<style>
+:root{--bg:#14161a;--panel:#1e2127;--key:#2b2f37;--line:#3a3f49;--text:#eceef1;--dim:#9aa1ad;--cut:#ff6b57;--memo:#f2c14e;--play:#4fb286}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,"Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:var(--key);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;cursor:pointer}
+button:active{background:#454b57}button:focus-visible{outline:2px solid var(--memo);outline-offset:2px}button:disabled{opacity:.35}
+#app{height:100dvh;display:grid;grid-template-columns:minmax(300px,32%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto 116px;grid-template-areas:"bar bar" "list view" "keys view" "keys tl";padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#bar{grid-area:bar;display:flex;gap:8px;align-items:center;padding:6px 10px}
+#tc{font:600 20px/1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}#src{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#view{grid-area:view;position:relative;background:#000;overflow:hidden;min-height:0}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}video.on{visibility:visible}
+#cap{position:absolute;left:4%;right:4%;top:5%;text-align:center;font-weight:800;font-size:clamp(15px,2.3vw,26px);text-shadow:0 0 4px #000,0 0 4px #000,0 2px 6px #000;pointer-events:none}
+#full{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;padding:0 4%;line-height:1.2;white-space:nowrap}#full[hidden]{display:none}
+#kind{display:flex;gap:8px;margin-bottom:12px}#kind[hidden]{display:none}#kind button{flex:1}#kind [aria-pressed=true]{background:var(--memo);border-color:var(--memo);color:#1b1606;font-weight:700}.m.fullrow .go::before{content:"トリキリ";font-size:11px;font-weight:700;background:var(--text);color:#111;border-radius:4px;padding:2px 5px;margin-right:6px}
+#spd{position:absolute;right:10px;bottom:8px;font:700 20px ui-monospace,Menlo,monospace;background:#000a;padding:2px 8px;border-radius:6px}#spd:empty{display:none}
+#list{grid-area:list;overflow-y:auto;background:var(--panel);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;min-height:0}
+.m{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}.m .go{flex:1;text-align:left;background:none;border:0;border-radius:0;padding:9px 10px;min-height:46px;border-left:4px solid transparent;min-width:0;overflow-wrap:anywhere}
+.m .ed{background:none;border:0;border-radius:0;color:var(--dim);font-size:13px;min-width:48px;padding:0 8px}
+.m.now{background:#39321f}.m.now .go{border-left-color:var(--memo)}.m.gone .go{color:var(--dim);text-decoration:line-through}
+#tl{grid-area:tl;width:100%;height:116px;display:block;touch-action:none;background:#0d0f12}
+#keys{grid-area:keys;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 10px 10px;background:var(--panel);border-top:1px solid var(--line)}#kPlay{grid-column:span 2}
+#keys button{min-height:78px;padding:4px;line-height:1.25;font-size:14px;font-weight:600}#keys b{display:block;font-size:24px;line-height:1.15}
+.cut{border-color:var(--cut)}.cut b{color:var(--cut)}#kPlay{background:var(--play);border-color:var(--play);color:#08150f}
+@media (orientation:portrait){#app{grid-template-columns:minmax(300px,46%) minmax(0,1fr);grid-template-rows:auto auto 116px minmax(0,1fr) auto;grid-template-areas:"bar bar" "view view" "tl tl" ". list" "keys list"}#view{aspect-ratio:16/9}}
+@media (orientation:portrait) and (max-width:600px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(90px,1fr) 100px auto;grid-template-areas:"bar" "view" "list" "tl" "keys"}#tl{height:100px}#keys{gap:7px}#keys button{min-height:62px}#src{display:none}#tc{font-size:16px}#bar{gap:5px}#bar button{padding:0 9px}}
+@media (max-height:500px) and (orientation:landscape){#app{grid-template-rows:auto minmax(0,1fr) auto 64px}#tl{height:64px}#keys{padding:5px 8px;gap:5px}#keys button{min-height:50px;font-size:11px}#keys b{font-size:17px}#bar{padding:3px 8px}#bar button{min-height:36px;padding:0 9px}}
+.sheet{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:5}.sheet[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(560px,100%)}.card h1,.card h2{margin:0 0 8px;font-size:19px}.card p{margin:0 0 14px;color:var(--dim)}
+textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;user-select:text;-webkit-user-select:text}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row .sp{flex:1}.pri{background:var(--play);border-color:var(--play);color:#08150f;font-weight:700}
+#msg{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:8px 14px;border-radius:8px;z-index:9}#msg:empty{display:none}
+</style></head><body>
+<div id="app">
+ <div id="bar"><button id="bMemo">メモ追加</button><button id="bOut" aria-label="縮小">−</button><button id="bIn" aria-label="拡大">＋</button><button id="bXml">書き出し</button><span id="tc">0:00:00;00</span><span id="src"></span></div>
+ <div id="view"><video playsinline preload="auto"></video><video playsinline preload="auto"></video><div id="full" hidden></div><div id="cap"></div><div id="spd"></div></div>
+ <div id="list"></div><canvas id="tl"></canvas>
+ <div id="keys">
+  <button id="kPrev" class="cut"><b>⇤✂</b>前を詰める</button><button id="kSplit"><b>✂</b>編集点</button><button id="kNext" class="cut"><b>✂⇥</b>次を詰める</button>
+  <button id="kRev"><b>◀◀</b>左へ</button><button id="kStop"><b>■</b>停止</button><button id="kFwd"><b>▶▶</b>右へ</button>
+  <button id="kUndo"><b>↶</b>取り消し</button><button id="kPlay"><b>▶❙❙</b>再生/停止</button></div>
+</div>
+<div class="sheet" id="open"><div class="card"><h1>仮編</h1><p>project.json と、軽い動画をまとめて選んでください。端末の中に保存するので、次からは選び直さずに開けます。</p><input type="file" id="files" multiple accept=".json,application/json,video/*" hidden><div class="row"><button class="pri" id="bPick">ファイルを選ぶ</button></div><p id="need" style="margin:12px 0 0"></p></div></div>
+<div class="sheet" id="edit" hidden><div class="card"><h2 id="eT">メモ</h2><div id="kind"><button id="kM">メモ(5秒)</button><button id="kF">トリキリ(3秒)</button></div><textarea id="tx" rows="3"></textarea><div class="row"><button id="eDel">削除</button><span class="sp"></span><button id="eNo">やめる</button><button class="pri" id="eOk">決定</button></div></div></div>
+<div class="sheet" id="exp" hidden><div class="card"><h2>書き出し</h2><p id="sum"></p><div class="row"><button class="pri" id="xXml">Premiere用XML</button><button id="xSave">作業データを保存</button><button id="xReset">最初に戻す</button><button id="xOther">別の素材を開く</button><span class="sp"></span><button id="xNo">閉じる</button></div></div></div>
+<div id="msg" role="status"></div>
+<script>
+'use strict';
+const FPS=30000/1001,LEN=150,FULL=90,$=i=>document.getElementById(i),V=[...document.querySelectorAll('video')];
+let P,urls={},S,H=[],pos=0,rate=0,cur=0,ppf=.35,dirty=true,L=[],total=0,seek=null,unlocked=false,editing=null,lastNow=null,revT=0,nextId=1;
+// ---------- timeline model: V1 = kept source ranges, memos stay tied to their source frame ----------
+function layout(){let s=0;L=S.segs.map(g=>{const r={...g,s,e:s+g.o-g.i};s=r.e;return r});total=s;dirty=true}
+function segAt(p){let a=0,b=L.length-1;while(a<b){const m=(a+b+1)>>1;L[m].s<=p?a=m:b=m-1}return a}
+function memoPos(m){for(const g of L)if(g.c==m.c&&m.f>=g.i&&m.f<g.o)return[g.s+m.f-g.i,false];for(const g of L)if(g.c>m.c||(g.c==m.c&&g.i>m.f))return[g.s,true];return[Math.max(0,total-LEN),true]}
+function snap(){H.push(JSON.stringify([S,pos]));if(H.length>300)H.shift()}
+function save(){try{localStorage.setItem('kari:'+P.name,JSON.stringify({S,pos}))}catch(e){}}
+function changed(){layout();pos=Math.max(0,Math.min(pos,total-1));list();show();save()}
+function split(){stop();const k=segAt(pos),g=L[k],at=g.i+pos-g.s;if(g.c<0)return note('トリキリの中には入れられません');if(pos==g.s)return note('すでに編集点です');snap();S.segs.splice(k,1,{c:g.c,i:g.i,o:at},{c:g.c,i:at,o:g.o});changed()}
+function trimPrev(){stop();const k=segAt(pos),g=L[k];if(pos==g.s)return note('再生ヘッドが編集点の上です');snap();S.segs[k]={...S.segs[k],i:g.i+pos-g.s};pos=g.s;changed()}
+function trimNext(){stop();const k=segAt(pos),g=L[k];if(pos==g.s){if(L.length<2)return note('これ以上は詰められません');snap();S.segs.splice(k,1)}else{snap();S.segs[k]={...S.segs[k],o:g.i+pos-g.s}}changed()}
+function addFull(t){snap();const k=segAt(pos),g=S.segs[k],a=L[k],at=a.i+pos-a.s,card={c:-1,id:nextId++,t,i:0,o:FULL};if(pos==a.s||a.c<0){S.segs.splice(k,0,card);pos=a.s}else S.segs.splice(k,1,{...g,o:at},{...card,j:1},{...g,i:at})}
+function delFull(id){snap();const k=S.segs.findIndex(g=>g.id==id),g=S.segs[k],a=S.segs[k-1],b=S.segs[k+1];if(g.j&&a&&b&&a.c==b.c&&a.o==b.i)S.segs.splice(k-1,3,{...a,o:b.o});else S.segs.splice(k,1)}
+function undo(){stop();if(!H.length)return note('取り消す操作はありません');[S,pos]=JSON.parse(H.pop());changed()}
+// ---------- playback: two players, the idle one waits at the next cut ----------
+function src(v,c){if(v.c!==c){v.c=c;v.src=urls[P.clips[c].proxy];v.want=null}}
+function goto(v,c,f){src(v,c);v.want=(f+.5)/FPS;pump(v)}
+function pump(v){if(v.want==null||v.seeking||v.readyState<1)return;const t=v.want;v.want=null;if(Math.abs(v.currentTime-t)>.004)v.currentTime=t}
+V.forEach(v=>{v.addEventListener('seeked',()=>pump(v));v.addEventListener('loadedmetadata',()=>pump(v));v.addEventListener('error',()=>note('動画を読めません: '+(P?P.clips[v.c].proxy:'')))});
+function show(){const g=L[segAt(pos)];if(g.c>=0){const f=g.i+pos-g.s;if(V[cur].c!==g.c&&V[1-cur].c===g.c)cur=1-cur;goto(V[cur],g.c,f)}V.forEach((v,i)=>v.classList.toggle('on',i==cur));dirty=true}
+function ready(){const k=segAt(pos);let j=k+1;while(L[j]&&L[j].c<0)j++;const n=L[j];if(n&&!(j==k+1&&n.c==L[k].c&&n.i==L[k].o))goto(V[1-cur],n.c,n.i)}
+function unlock(v){if(v.c==null){const g=L.find(g=>g.c>=0);if(!g)return;src(v,g.c)}v.muted=true;v.play().then(()=>{if(!rate||v!==V[cur]||L[segAt(pos)].c<0){v.pause();ready()}v.muted=false}).catch(()=>{v.muted=false})}
+let cardAt=0,cardPos=0;
+function enter(k){const n=L[k];if(!n){pos=total-1;return stop()}pos=n.s;if(n.c<0){V.forEach(v=>v.pause());cardPos=pos;cardAt=performance.now();ready();return}
+ const w=V[1-cur];if(w.c!==n.c||Math.abs(w.currentTime-(n.i+.5)/FPS)>.1)goto(w,n.c,n.i);w.playbackRate=rate;w.muted=rate>2;V[cur].pause();cur=1-cur;V.forEach((x,i)=>x.classList.toggle('on',i==cur));w.play().catch(playErr);ready()}
+function start(r){rate=r;const v=V[cur],card=L[segAt(pos)].c<0;if(r>0){if(!unlocked){unlocked=true;unlock(V[1-cur]);if(card)unlock(v)}else ready();if(card){V.forEach(x=>x.pause());cardPos=pos;cardAt=performance.now()}else{v.playbackRate=r;v.muted=r>2;v.play().catch(playErr)}}else{V.forEach(x=>x.pause());revT=performance.now()}dirty=true}
+function playErr(e){if(e.name=='AbortError')return;stop();note('再生できませんでした')}
+function stop(){if(!rate)return;rate=0;V.forEach(v=>v.pause());show();save()}
+function toggle(){if(rate)stop();else{if(pos>=total-1){pos=0;show()}start(1)}}
+function shuttle(d){const s=Math.sign(rate)==d?Math.min(8,Math.abs(rate)*2):(d>0?2:1);if(rate&&Math.sign(rate)!=d)stop();start(d*s)}
+function tick(now){requestAnimationFrame(tick);if(!P)return;
+ if(rate>0){const v=V[cur],k=segAt(pos),g=L[k];
+   if(g.c<0){const p=cardPos+Math.floor(Math.max(0,now-cardAt)/1000*FPS*rate);if(p>=g.e)enter(k+1);else pos=Math.max(g.s,p);dirty=true}
+   else if(!v.seeking&&v.want==null&&v.readyState>=2){const f=Math.floor(v.currentTime*FPS+.02);
+   if(f>=g.o||v.ended){const n=L[k+1];if(n&&n.c==g.c&&n.i==g.o&&!v.ended){pos=n.s+Math.min(f-n.i,n.o-n.i-1);ready()}else enter(k+1)}
+   else if(f>=g.i)pos=g.s+f-g.i;dirty=true}}
+ else if(rate<0){const n=Math.floor((now-revT)/1000*FPS*-rate);if(n>0&&!V[cur].seeking){revT=now;pos=Math.max(0,pos-n);show();if(!pos)stop()}}
+ if(dirty){dirty=false;draw()}}
+// ---------- drawing ----------
+const C=$('tl'),X=C.getContext('2d');let W=0,HH=0;
+function size(){const r=devicePixelRatio||1;W=C.clientWidth;HH=C.clientHeight;C.width=W*r;C.height=HH*r;X.setTransform(r,0,0,r,0,0);dirty=true}
+new ResizeObserver(size).observe(C);
+const two=n=>String(n).padStart(2,'0');
+function tc(p){p=Math.max(0,p);const d=Math.floor(p/17982),m=p%17982;p+=18*d+(m>1?2*Math.floor((m-2)/1798):0);return Math.floor(p/108000)+':'+two(Math.floor(p/1800)%60)+':'+two(Math.floor(p/30)%60)+';'+two(p%30)}
+function clock(c,f){const t=Math.floor(P.clips[c].t0+f/FPS);return two(Math.floor(t/3600)%24)+':'+two(Math.floor(t/60)%60)+':'+two(t%60)}
+function draw(){const mid=W/2,x=p=>mid+(p-pos)*ppf,v2=HH*.3,v1=HH*.34,bot=HH-10,h=bot-v1;X.clearRect(0,0,W,HH);X.font='12px -apple-system,"Hiragino Sans",sans-serif';
+ const a=segAt(Math.max(0,pos-mid/ppf)),end=pos+mid/ppf;
+ for(let k=a;k<L.length&&L[k].s<=end;k++){const g=L[k],x0=Math.max(0,x(g.s)),x1=Math.min(W,x(g.e));if(g.c<0)continue;const E=P.clips[g.c].env;X.fillStyle=k%2?'#2c4a63':'#335672';X.fillRect(x0,v1,Math.max(1,x1-x0),h);X.fillStyle='#8fc1e8';
+  for(let q=x0;q<x1;q+=2){const f=g.i+(pos+(q-mid)/ppf)-g.s,f2=f+2/ppf;let z=0;for(let j=Math.floor(f/FPS*4),e=Math.min(j+12,Math.ceil(f2/FPS*4));j<e;j++)z=Math.max(z,+(E[j]||0));const y=z/9*(h-6);X.fillRect(q,bot-y,1.4,y)}
+  if(k){X.fillStyle='#ff6b57';X.fillRect(x(g.s)-1,v1-3,2,h+6)}}
+ for(const m of S.memos){const[p,g]=memoPos(m),q=x(p);if(q>W||q+Math.max(60,LEN*ppf)<0)continue;const w=Math.max(6,LEN*ppf);X.fillStyle=g?'#6b5a2c':'#f2c14e';X.fillRect(q,6,w,v2-8);X.save();X.beginPath();X.rect(q,4,w>150?w:w+170,v2-4);X.clip();X.fillStyle=w>150?'#1b1606':'#ffe6a6';X.fillText(m.t,q+(w>150?5:w+4),v2/2+5);X.restore()}
+ for(let k=a;k<L.length&&L[k].s<=end;k++){const g=L[k];if(g.c>=0)continue;const x0=Math.max(0,x(g.s)),x1=Math.min(W,x(g.e));X.fillStyle='#eceef1';X.fillRect(x0,6,Math.max(3,x1-x0),bot-6);X.save();X.beginPath();X.rect(x0,6,x1-x0,bot-6);X.clip();X.fillStyle='#111';X.fillText(g.t,x0+4,v1+h/2+4);X.restore();}
+ X.fillStyle='#262a31';X.fillRect(0,HH-5,W,5);X.fillStyle='#fff';X.fillRect(pos/Math.max(1,total)*(W-4),HH-5,4,5);X.fillRect(mid-1,0,2,HH-7);
+ const g=L[segAt(pos)];$('tc').textContent=tc(pos);$('src').textContent=(g.c<0?'トリキリ':P.clips[g.c].name+'  撮影 '+clock(g.c,g.i+pos-g.s))+'  全体 '+tc(total);$('full').hidden=g.c>=0;if(g.c<0){$('full').textContent=g.t;$('full').style.fontSize=Math.min($('view').clientHeight*.5,$('view').clientWidth*.88/wid(g.t))+'px'}$('spd').textContent=rate&&rate!=1?(rate<0?'◀ ':'▶ ')+Math.abs(rate)+'x':'';
+ let now=null,cap='',np=-1;for(const m of S.memos){const[p]=memoPos(m);if(p<=pos){now=m.id;np=p;if(pos<p+LEN&&g.c>=0)cap=m.t}}for(const q of L)if(q.c<0&&q.s<=pos&&q.s>=np&&(g===q||q.s>np)){now=q.id;np=q.s}$('cap').textContent=cap;
+ if(now!==lastNow){lastNow=now;for(const e of $('list').children)e.classList.toggle('now',+e.dataset.id===now);const e=$('list').querySelector('.now');if(e)$('list').scrollTop=e.offsetTop-$('list').offsetTop-$('list').clientHeight/3}}
+function list(){S.memos.sort((a,b)=>a.c-b.c||a.f-b.f);const box=$('list'),y=box.scrollTop;box.textContent='';lastNow=null;const rows=[...S.memos.map(m=>({m,p:memoPos(m)})),...L.filter(g=>g.c<0).map(g=>({m:g,p:[g.s,false],full:1}))].sort((a,b)=>a.p[0]-b.p[0]);for(const{m,p,full}of rows){const d=document.createElement('div'),b=document.createElement('button'),e=document.createElement('button');d.className='m'+(p[1]?' gone':'')+(full?' fullrow':'');d.dataset.id=m.id;b.className='go';b.textContent=m.t;b.onclick=()=>{stop();pos=p[0];show();save()};e.className='ed';e.textContent='編集';e.onclick=()=>full?openFull(m):openMemo(m);d.append(b,e);box.append(d)}box.scrollTop=y}
+let mt;function note(t){$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',1800)}
+// ---------- memo editing ----------
+function sheet(title,text,del,kinds){$('eT').textContent=title;$('kind').hidden=!kinds;$('tx').value=text;$('eDel').hidden=!del;$('edit').hidden=false;$('tx').focus();$('tx').setSelectionRange(99999,99999)}
+function kindOf(full){editing.full=full;$('kM').setAttribute('aria-pressed',!full);$('kF').setAttribute('aria-pressed',full)}
+function openMemo(m){stop();if(m){editing={id:m.id};return sheet('メモ',m.t,true)}const g=L[segAt(pos)],card=g.c<0;editing={isNew:true,c:g.c,f:g.i+pos-g.s,head:card?'':clock(g.c,g.i+pos-g.s).slice(0,5)+'  '};sheet('追加',editing.head,false,true);$('kM').disabled=card;kindOf(card)}
+function openFull(g){stop();editing={id:g.id,full:true};sheet('トリキリ',g.t,true)}
+$('kM').onclick=()=>{if(!$('tx').value.trim())$('tx').value=editing.head;kindOf(false);$('tx').focus()};$('kF').onclick=()=>{if($('tx').value==editing.head)$('tx').value='';kindOf(true);$('tx').focus()};
+$('eOk').onclick=()=>{const t=$('tx').value.replace(/\s*\n\s*/g,' ').trim();if(!t)return note('文字を入れてください');if(editing.isNew&&editing.full)addFull(t);else{snap();if(editing.isNew)S.memos.push({id:nextId++,c:editing.c,f:editing.f,t});else(editing.full?S.segs:S.memos).find(m=>m.id==editing.id).t=t}$('edit').hidden=true;$('tx').blur();changed()};
+$('eDel').onclick=()=>{if(editing.full)delFull(editing.id);else{snap();S.memos=S.memos.filter(m=>m.id!=editing.id)}$('edit').hidden=true;changed()};$('eNo').onclick=()=>{$('edit').hidden=true;$('tx').blur()};
+// ---------- XML ----------
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function b64(u){let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s)}
+function blob(t){const a=Uint8Array.from(atob(P.pre),c=>c.charCodeAt(0)),u=new TextEncoder().encode(t);let n=a.length+4+u.length+1;n+=(4-n%4)%4;const z=new Uint8Array(n),d=new DataView(z.buffer);z.set(a);d.setUint32(a.length,u.length,true);z.set(u,a.length+4);d.setUint32(0,n-12,true);d.setUint32(4,0,true);return b64(z)}
+function uuid(){const r=crypto.getRandomValues(new Uint8Array(16));r[6]=r[6]&15|64;r[8]=r[8]&63|128;const h=[...r].map(x=>x.toString(16).padStart(2,'0')).join('');return[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')}
+const wid=t=>[...t].reduce((a,c)=>a+(c.codePointAt(0)>0x2ff?1:.6),0);
+function memoItems(){const F=L.filter(g=>g.c<0),M=S.memos.map(m=>{let s=memoPos(m)[0];for(const g of F)if(s<g.e&&s+30>g.s)s=g.e;return{t:m.t,s}}),A=[...M,...F.map(g=>({t:g.t,s:g.s,e:g.e}))].sort((a,b)=>a.s-b.s||(a.e?-1:1));let end=0;
+ return A.map((m,i)=>{if(m.e){end=m.e;return{t:m.t,s:m.s,e:m.e,full:1}}const s=Math.max(m.s,end),wall=F.find(g=>g.s>=s),nx=A[i+1]&&!A[i+1].e?A[i+1].s:Infinity,e=Math.min(s+LEN,nx>s+30?nx:Infinity,wall?wall.s:Infinity,total);end=Math.max(end,e);return{t:m.t,s,e}}).filter(m=>m.e>m.s)}
+function xml(){const R='<rate><timebase>30</timebase><ntsc>TRUE</ntsc></rate>',name=P.name+'_仮編',seen={};
+ const VS='<width>1920</width><height>1080</height><anamorphic>FALSE</anamorphic><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance>';
+ const file=c=>{if(seen[c])return`<file id="file-${c}"/>`;seen[c]=1;const q=P.clips[c],[h,m,s,f]=q.tc.split(/[:;]/).map(Number),M=h*60+m,fr=(M*60+s)*30+f-2*(M-Math.floor(M/10));
+  const au=[1,2].map(j=>`<audio><samplecharacteristics><depth>24</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>1</channelcount><audiochannel><sourcechannel>${j}</sourcechannel></audiochannel></audio>`).join('');
+  return`<file id="file-${c}"><name>${esc(q.name)}</name><pathurl>file://localhost${q.path.split('/').map(encodeURIComponent).join('/')}</pathurl>${R}<duration>${q.full}</duration><timecode>${R}<string>${q.tc}</string><frame>${fr}</frame><displayformat>DF</displayformat></timecode><media><video><samplecharacteristics>${R}${VS}</samplecharacteristics></video>${au}</media></file>`};
+ const it=(g,n,t)=>{const ids=['v'+n,`a${n}-1`,`a${n}-2`],q=P.clips[g.c];return`<clipitem id="${ids[t]}"><masterclipid>master-${g.c}</masterclipid><name>${esc(q.name)}</name><enabled>TRUE</enabled><duration>${q.full}</duration>${R}<start>${g.s}</start><end>${g.e}</end><in>${g.i}</in><out>${g.o}</out>${file(g.c)}${t?`<sourcetrack><mediatype>audio</mediatype><trackindex>${t}</trackindex></sourcetrack>`:''}${ids.map((x,j)=>`<link><linkclipref>${x}</linkclipref><mediatype>${j?'audio':'video'}</mediatype><trackindex>${Math.max(j,1)}</trackindex><clipindex>${n+1}</clipindex></link>`).join('')}</clipitem>`};
+ const T=[0,1,2].map(t=>L.filter(g=>g.c>=0).map((g,n)=>it(g,n,t)).join('\n'));
+ const mm=memoItems().map((m,n)=>{const d=m.e-m.s,v={N:n,START:m.s,END:m.e,OUT:107892+d,TOUT:String(3600n*254016000000n+BigInt(d)*8475667200n),NAME:esc((m.full?'トリキリ_':'メモ_')+m.t.slice(0,20)),SCALE:Math.min(m.full?400:60,Math.floor(1780/(80*wid(m.t))*100)),BLOB:blob(m.t),HASH:uuid()};return(m.full?P.tpl.replace('0.5:0.09','0.5:'+(.5+.37*80*v.SCALE/100/1080).toFixed(4)):P.tpl).replace(/@([A-Z]+)@/g,(_,k)=>v[k])}).join('\n');
+ return`<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n<sequence id="kari-1"><name>${esc(name)}</name><duration>${total}</duration>${R}<timecode>${R}<string>00:00:00;00</string><frame>0</frame><displayformat>DF</displayformat></timecode><media><video><format><samplecharacteristics>${R}${VS}</samplecharacteristics></format><track>\n${T[0]}</track>\n<track>\n${mm}</track></video><audio><numOutputChannels>2</numOutputChannels><format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format><track>\n${T[1]}</track><track>\n${T[2]}</track></audio></media></sequence></xmeml>\n`}
+async function give(name,text,type){const f=new File([text],name,{type});if(navigator.maxTouchPoints&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('bXml').onclick=()=>{stop();$('sum').textContent=`全体 ${tc(total)} / ${L.filter(g=>g.c>=0).length} カット / トリキリ ${L.filter(g=>g.c<0).length} 枚 / メモ ${S.memos.length} 枚`;$('exp').hidden=false};$('xNo').onclick=()=>$('exp').hidden=true;
+$('xXml').onclick=()=>give(P.name+'_仮編.xml',xml(),'text/xml');$('xSave').onclick=()=>give(P.name+'_作業データ.json',JSON.stringify({kari:P.name,S,pos}),'application/json');
+$('xReset').onclick=()=>{snap();fresh();$('exp').hidden=true;changed();note('最初に戻しました(取り消しで戻せます)')};
+// ---------- input ----------
+const tap=(i,f)=>$(i).addEventListener('click',f);tap('kPrev',trimPrev);tap('kNext',trimNext);tap('kSplit',split);tap('kUndo',undo);tap('kPlay',toggle);tap('kStop',stop);tap('kRev',()=>shuttle(-1));tap('kFwd',()=>shuttle(1));tap('bMemo',()=>openMemo());tap('bIn',()=>zoom(1.6));tap('bOut',()=>zoom(1/1.6));
+function zoom(k){ppf=Math.max(.002,Math.min(8,ppf*k));dirty=true}
+const pt=new Map();let gap=0,acc=0,moved=0;
+C.addEventListener('pointerdown',e=>{C.setPointerCapture(e.pointerId);pt.set(e.pointerId,e.clientX);acc=pos;moved=0;gap=0;stop()});
+C.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId);pt.set(e.pointerId,e.clientX);if(pt.size==2){const[a,b]=[...pt.values()],g=Math.abs(a-b);if(gap)zoom(g/gap);gap=g;moved=99;return}moved+=Math.abs(e.clientX-o);acc=Math.max(0,Math.min(total-1,acc-(e.clientX-o)/ppf));if(moved>4){pos=Math.round(acc);show()}});
+const up=e=>{if(!pt.delete(e.pointerId))return;gap=0;if(moved<=4&&e.type=='pointerup'){const x=e.clientX-C.getBoundingClientRect().left;pos=Math.max(0,Math.min(total-1,Math.round(pos+(x-W/2)/ppf)));show()}save()};C.addEventListener('pointerup',up);C.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{if(!P||!$('edit').hidden||!$('exp').hidden)return;const k=e.key.toLowerCase();if((e.metaKey||e.ctrlKey)&&k=='z')undo();else if((e.metaKey||e.ctrlKey)&&k=='k')split();else if(e.metaKey||e.ctrlKey)return;else if(k=='q')trimPrev();else if(k=='w')split();else if(k=='e')trimNext();else if(k=='a')shuttle(-1);else if(k=='s')stop();else if(k=='d')shuttle(1);else if(k==' ')toggle();else if(k=='m')openMemo();else if(k=='arrowleft'||k=='arrowright'){stop();pos=Math.max(0,Math.min(total-1,pos+(k=='arrowleft'?-1:1)));show()}else return;e.preventDefault()});
+addEventListener('pagehide',()=>P&&save());document.addEventListener('visibilitychange',()=>{if(document.hidden&&P)stop()});document.addEventListener('gesturestart',e=>e.preventDefault());
+// ---------- opening ----------
+function fresh(){nextId=1;S={segs:P.clips.map((c,i)=>({c:i,i:0,o:c.n})),memos:P.memos.map(m=>({id:nextId++,...m}))};pos=0}
+function begin(p,saved){P=p;fresh();if(!saved)try{saved=JSON.parse(localStorage.getItem('kari:'+P.name))}catch(e){}if(saved&&saved.S.segs.every(g=>g.c<0||P.clips[g.c]&&g.o<=P.clips[g.c].n)){S=saved.S;pos=saved.pos;nextId=1+Math.max(0,...S.memos.map(m=>m.id),...S.segs.map(g=>g.id||0))}$('open').hidden=true;size();changed()}
+// The light videos are copied into IndexedDB so the tool reopens with no network and no file picking.
+const DB=new Promise((ok,ng)=>{const q=indexedDB.open('kari',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)});
+async function store(mode,fn){const t=(await DB).transaction('f',mode),q=fn(t.objectStore('f'));return new Promise((ok,ng)=>{t.oncomplete=()=>ok(q&&q.result);t.onabort=t.onerror=()=>ng(t.error)})}
+let got={files:{}};
+async function take(files){const say=t=>$('need').textContent=t;for(const f of files){if(f.name.endsWith('.json')){try{const j=JSON.parse(await f.text());if(j.clips)got.p=j;else if(j.kari)got.sv=j}catch(x){return say(f.name+' を読めません')}}else got.files[f.name]=f}
+ if(!got.p)return say('project.json も選んでください。');const miss=got.p.clips.filter(c=>!got.files[c.proxy]).map(c=>c.proxy);if(miss.length)return say('足りない動画: '+miss.join('、'));
+ const p=got.p,sv=got.sv&&got.sv.kari==p.name?got.sv:null;let kept=true;
+ try{await store('readwrite',o=>o.clear());let n=0;for(const c of p.clips){say(`端末に保存中 ${++n} / ${p.clips.length}(この画面のままお待ちください)`);await store('readwrite',o=>o.put(got.files[c.proxy],c.proxy))}await store('readwrite',o=>o.put(p,'project'));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){kept=false}
+ for(const c of p.clips)urls[c.proxy]=URL.createObjectURL(got.files[c.proxy]);begin(p,sv);got={files:{}};say('');note(kept?'端末に保存しました':'端末に保存できませんでした。次回も選び直してください')}
+async function reopen(){try{const p=await store('readonly',o=>o.get('project'));if(!p)return false;const u={};for(const c of p.clips){const b=await store('readonly',o=>o.get(c.proxy));if(!b)return false;u[c.proxy]=URL.createObjectURL(b)}urls=u;begin(p);return true}catch(e){return false}}
+tap('bPick',()=>$('files').click());$('files').onchange=async e=>{const f=[...e.target.files];await take(f);e.target.value=''};
+$('xOther').onclick=()=>{save();$('exp').hidden=true;$('open').hidden=false};
+reopen().then(ok=>{if(!ok&&location.protocol=='http:')fetch('project.json').then(r=>r.ok?r.json():0).then(p=>{if(p&&p.clips){p.clips.forEach(c=>urls[c.proxy]=encodeURIComponent(c.proxy));begin(p)}}).catch(()=>{})});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+requestAnimationFrame(tick);
+</script></body></html>
