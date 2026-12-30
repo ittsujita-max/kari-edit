@@ -22,12 +22,12 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibi
 .m .ed{background:none;border:0;border-radius:0;color:var(--dim);font-size:13px;min-width:48px;padding:0 8px}
 .m.now{background:#39321f}.m.now .go{border-left-color:var(--memo)}.m.gone .go{color:var(--dim);text-decoration:line-through}
 #tl{grid-area:tl;width:100%;height:116px;display:block;touch-action:none;background:#0d0f12}
-#keys{grid-area:keys;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 10px 10px;background:var(--panel);border-top:1px solid var(--line)}#kDel{grid-column:span 2;opacity:.45}#kDel.has{opacity:1}#kPlay{grid-column:1/-1}
-#keys button{min-height:68px;padding:4px;line-height:1.25;font-size:14px;font-weight:600}#keys b{display:block;font-size:24px;line-height:1.15}
+#keys{grid-area:keys;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 10px 10px;background:var(--panel);border-top:1px solid var(--line)}#kDel{margin-left:auto;border-color:var(--cut);color:var(--cut);opacity:.45;white-space:nowrap}#kDel.has{opacity:1}#kPrev{grid-column:1}#keys #kUndo,#keys #kRedo{min-height:46px;margin-bottom:12px}#kUndo b,#kRedo b{display:inline;margin-right:5px;font-size:18px}#kUndo.no,#kRedo.no{opacity:.45}
+#keys button{min-height:84px;padding:4px;line-height:1.25;font-size:14px;font-weight:600}#keys b{display:block;font-size:24px;line-height:1.15}
 .cut{border-color:var(--cut)}.cut b{color:var(--cut)}#kPlay{background:var(--play);border-color:var(--play);color:#08150f}
 @media (orientation:portrait){#app{grid-template-columns:minmax(300px,46%) minmax(0,1fr);grid-template-rows:auto auto 116px minmax(0,1fr) auto;grid-template-areas:"bar bar" "view view" "tl tl" ". list" "keys list"}#view{aspect-ratio:16/9}}
-@media (orientation:portrait) and (max-width:600px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(90px,1fr) 100px auto;grid-template-areas:"bar" "view" "list" "tl" "keys"}#tl{height:100px}#keys{gap:7px}#keys button{min-height:52px}#keys b{font-size:20px}#src{display:none}#tc{font-size:16px}#bar{gap:5px}#bar button{padding:0 9px}}
-@media (max-height:500px) and (orientation:landscape){#app{grid-template-rows:auto minmax(0,1fr) auto 64px}#tl{height:64px}#keys{padding:5px 8px;gap:5px}#keys button{min-height:40px;font-size:11px;padding:2px}#keys b{font-size:14px}#bar{padding:3px 8px}#bar button{min-height:36px;padding:0 9px}}
+@media (orientation:portrait) and (max-width:600px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(90px,1fr) 100px auto;grid-template-areas:"bar" "view" "list" "tl" "keys"}#tl{height:100px}#keys{gap:7px}#keys button{min-height:66px}#keys #kUndo,#keys #kRedo{min-height:44px;margin-bottom:8px}.w{display:none}#src{display:none}#tc{font-size:13px}#bar{gap:5px;padding:6px 8px}#bar button{padding:0 8px;white-space:nowrap}}
+@media (max-height:500px) and (orientation:landscape){#app{grid-template-rows:auto minmax(0,1fr) auto 64px}#tl{height:64px}#keys{padding:5px 8px;gap:5px}#keys button{min-height:50px;font-size:11px;padding:2px}#keys b{font-size:16px}#keys #kUndo,#keys #kRedo{min-height:36px;margin-bottom:5px}#bar{padding:3px 8px}#bar button{min-height:36px;padding:0 9px}}
 .sheet{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:5}.sheet[hidden]{display:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(560px,100%)}.card h1,.card h2{margin:0 0 8px;font-size:19px}.card p{margin:0 0 14px;color:var(--dim)}
 textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;user-select:text;-webkit-user-select:text}
@@ -35,14 +35,13 @@ textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--text);
 #msg{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:8px 14px;border-radius:8px;z-index:9}#msg:empty{display:none}
 </style></head><body>
 <div id="app">
- <div id="bar"><button id="bMemo">メモ追加</button><button id="bOut" aria-label="縮小">−</button><button id="bIn" aria-label="拡大">＋</button><button id="bXml">書き出し</button><span id="tc">0:00:00;00</span><span id="src"></span></div>
+ <div id="bar"><button id="bMemo">メモ追加</button><button id="bOut" aria-label="縮小">−</button><button id="bIn" aria-label="拡大">＋</button><button id="bXml">書き出し</button><span id="tc">0:00:00;00</span><span id="src"></span><button id="kDel"><span class="w">クリップ</span>削除</button></div>
  <div id="view"><video playsinline preload="auto"></video><video playsinline preload="auto"></video><div id="full" hidden></div><div id="cap"></div><div id="spd"></div></div>
  <div id="list"></div><canvas id="tl"></canvas>
  <div id="keys">
+  <button id="kUndo"><b>↶</b>取り消し</button><button id="kRedo"><b>↷</b>やり直し</button>
   <button id="kPrev" class="cut"><b>⇤✂</b>前を詰める</button><button id="kSplit"><b>✂</b>編集点</button><button id="kNext" class="cut"><b>✂⇥</b>次を詰める</button>
-  <button id="kRev"><b>◀◀</b>左へ</button><button id="kStop"><b>■</b>停止</button><button id="kFwd"><b>▶▶</b>右へ</button>
-  <button id="kUndo"><b>↶</b>取り消し</button><button id="kDel" class="cut"><b>✕</b>クリップ削除</button>
-  <button id="kPlay"><b>▶❙❙</b>再生/停止</button></div>
+  <button id="kRev"><b>◀◀</b>左へ</button><button id="kPlay"><b>▶❙❙</b>再生/停止</button><button id="kFwd"><b>▶▶</b>右へ</button></div>
 </div>
 <div class="sheet" id="open"><div class="card"><h1>仮編</h1><p>project.json と、軽い動画をまとめて選んでください。端末の中に保存するので、次からは選び直さずに開けます。</p><input type="file" id="files" multiple accept=".json,application/json,video/*" hidden><div class="row"><button class="pri" id="bPick">ファイルを選ぶ</button></div><p id="need" style="margin:12px 0 0"></p></div></div>
 <div class="sheet" id="edit" hidden><div class="card"><h2 id="eT">メモ</h2><div id="kind"><button id="kM">メモ(5秒)</button><button id="kF">トリキリ(3秒)</button></div><textarea id="tx" rows="3"></textarea><div class="row"><button id="eDel">削除</button><span class="sp"></span><button id="eNo">やめる</button><button class="pri" id="eOk">決定</button></div></div></div>
@@ -51,12 +50,12 @@ textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--text);
 <script>
 'use strict';
 const FPS=30000/1001,LEN=150,FULL=90,$=i=>document.getElementById(i),V=[...document.querySelectorAll('video')];
-let P,urls={},S,H=[],pos=0,rate=0,cur=0,ppf=.35,dirty=true,L=[],total=0,seek=null,unlocked=false,editing=null,sel=-1,lastNow=null,revT=0,nextId=1;
+let P,urls={},S,H=[],R=[],pos=0,rate=0,cur=0,ppf=.35,dirty=true,L=[],total=0,seek=null,unlocked=false,editing=null,sel=-1,lastNow=null,revT=0,nextId=1;
 // ---------- timeline model: V1 = kept source ranges, memos stay tied to their source frame ----------
 function layout(){let s=0;L=S.segs.map(g=>{const r={...g,s,e:s+g.o-g.i};s=r.e;return r});total=s;dirty=true}
 function segAt(p){let a=0,b=L.length-1;while(a<b){const m=(a+b+1)>>1;L[m].s<=p?a=m:b=m-1}return a}
 function memoPos(m){for(const g of L)if(g.c==m.c&&m.f>=g.i&&m.f<g.o)return[g.s+m.f-g.i,false];for(const g of L)if(g.c>m.c||(g.c==m.c&&g.i>m.f))return[g.s,true];return[Math.max(0,total-LEN),true]}
-function snap(){H.push(JSON.stringify([S,pos]));if(H.length>300)H.shift()}
+function snap(){R=[];H.push(JSON.stringify([S,pos]));if(H.length>300)H.shift()}
 function save(){try{localStorage.setItem('kari:'+P.name,JSON.stringify({S,pos}))}catch(e){}}
 function changed(){sel=-1;layout();pos=Math.max(0,Math.min(pos,total-1));list();show();save()}
 function split(){stop();const k=segAt(pos),g=L[k],at=g.i+pos-g.s;if(g.c<0)return note('トリキリの中には入れられません');if(pos==g.s)return note('すでに編集点です');snap();S.segs.splice(k,1,{c:g.c,i:g.i,o:at},{c:g.c,i:at,o:g.o});changed()}
@@ -67,7 +66,9 @@ function delFull(id){snap();const k=S.segs.findIndex(g=>g.id==id),g=S.segs[k],a=
 function delClip(){stop();const g=L[sel];if(!g)return note('消すクリップをタイムラインでタップしてください');if(g.c>=0&&L.filter(q=>q.c>=0).length<2)return note('最後のクリップは消せません');
  if(g.c<0)delFull(g.id);else{snap();for(const m of S.memos)if(m.c==g.c&&m.f>=g.i&&m.f<g.o)m.hid=1;S.segs.splice(sel,1)}
  if(pos>=g.e)pos-=g.e-g.s;else if(pos>g.s)pos=g.s;changed()}
-function undo(){stop();if(!H.length)return note('取り消す操作はありません');[S,pos]=JSON.parse(H.pop());changed()}
+function swap(from,to,none){stop();if(!from.length)return note(none);to.push(JSON.stringify([S,pos]));[S,pos]=JSON.parse(from.pop());changed()}
+function undo(){swap(H,R,'取り消す操作はありません')}
+function redo(){swap(R,H,'やり直す操作はありません')}
 // ---------- playback: two players, the idle one waits at the next cut ----------
 function src(v,c){if(v.c!==c){v.c=c;v.src=urls[P.clips[c].proxy];v.want=null}}
 function goto(v,c,f){src(v,c);v.want=(f+.5)/FPS;pump(v)}
@@ -106,7 +107,7 @@ function draw(){const mid=W/2,x=p=>mid+(p-pos)*ppf,v2=HH*.3,v1=HH*.34,bot=HH-10,
   if(k){X.fillStyle='#ff6b57';X.fillRect(x(g.s)-1,v1-3,2,h+6)}}
  for(const m of S.memos){if(m.hid)continue;const[p,g]=memoPos(m),q=x(p);if(q>W||q+Math.max(60,LEN*ppf)<0)continue;const w=Math.max(6,LEN*ppf);X.fillStyle=g?'#6b5a2c':'#f2c14e';X.fillRect(q,6,w,v2-8);X.save();X.beginPath();X.rect(q,4,w>150?w:w+170,v2-4);X.clip();X.fillStyle=w>150?'#1b1606':'#ffe6a6';X.fillText(m.t,q+(w>150?5:w+4),v2/2+5);X.restore()}
  for(let k=a;k<L.length&&L[k].s<=end;k++){const g=L[k];if(g.c>=0)continue;const x0=Math.max(0,x(g.s)),x1=Math.min(W,x(g.e));X.fillStyle='#eceef1';X.fillRect(x0,6,Math.max(3,x1-x0),bot-6);X.save();X.beginPath();X.rect(x0,6,x1-x0,bot-6);X.clip();X.fillStyle='#111';X.fillText(g.t,x0+4,v1+h/2+4);X.restore();}
- $('kDel').classList.toggle('has',!!L[sel]);if(L[sel]){const g=L[sel],x0=Math.max(-4,x(g.s)),x1=Math.min(W+4,x(g.e));X.fillStyle='#ffffff2e';X.fillRect(x0,v1,x1-x0,h);X.strokeStyle='#fff';X.lineWidth=3;X.strokeRect(x0+1.5,v1+1.5,Math.max(2,x1-x0-3),h-3)}
+ $('kDel').classList.toggle('has',!!L[sel]);$('kUndo').classList.toggle('no',!H.length);$('kRedo').classList.toggle('no',!R.length);if(L[sel]){const g=L[sel],x0=Math.max(-4,x(g.s)),x1=Math.min(W+4,x(g.e));X.fillStyle='#ffffff2e';X.fillRect(x0,v1,x1-x0,h);X.strokeStyle='#fff';X.lineWidth=3;X.strokeRect(x0+1.5,v1+1.5,Math.max(2,x1-x0-3),h-3)}
  X.fillStyle='#262a31';X.fillRect(0,HH-5,W,5);X.fillStyle='#fff';X.fillRect(pos/Math.max(1,total)*(W-4),HH-5,4,5);X.fillRect(mid-1,0,2,HH-7);
  const g=L[segAt(pos)];$('tc').textContent=tc(pos);$('src').textContent=(g.c<0?'トリキリ':P.clips[g.c].name+'  撮影 '+clock(g.c,g.i+pos-g.s))+'  全体 '+tc(total);$('full').hidden=g.c>=0;if(g.c<0){$('full').textContent=g.t;$('full').style.fontSize=Math.min($('view').clientHeight*.5,$('view').clientWidth*.88/wid(g.t))+'px'}$('spd').textContent=rate&&rate!=1?(rate<0?'◀ ':'▶ ')+Math.abs(rate)+'x':'';
  let now=null,cap='',np=-1;for(const m of S.memos){if(m.hid)continue;const[p]=memoPos(m);if(p<=pos){now=m.id;np=p;if(pos<p+LEN&&g.c>=0)cap=m.t}}for(const q of L)if(q.c<0&&q.s<=pos&&q.s>=np&&(g===q||q.s>np)){now=q.id;np=q.s}$('cap').textContent=cap;
@@ -143,13 +144,13 @@ $('bXml').onclick=()=>{stop();$('sum').textContent=`全体 ${tc(total)} / ${L.fi
 $('xXml').onclick=()=>give(P.name+'_仮編.xml',xml(),'text/xml');$('xSave').onclick=()=>give(P.name+'_作業データ.json',JSON.stringify({kari:P.name,S,pos}),'application/json');
 $('xReset').onclick=()=>{snap();fresh();$('exp').hidden=true;changed();note('最初に戻しました(取り消しで戻せます)')};
 // ---------- input ----------
-const tap=(i,f)=>$(i).addEventListener('click',f);tap('kPrev',trimPrev);tap('kNext',trimNext);tap('kSplit',split);tap('kUndo',undo);tap('kPlay',toggle);tap('kDel',delClip);tap('kStop',stop);tap('kRev',()=>shuttle(-1));tap('kFwd',()=>shuttle(1));tap('bMemo',()=>openMemo());tap('bIn',()=>zoom(1.6));tap('bOut',()=>zoom(1/1.6));
+const tap=(i,f)=>$(i).addEventListener('click',f);tap('kPrev',trimPrev);tap('kNext',trimNext);tap('kSplit',split);tap('kUndo',undo);tap('kPlay',toggle);tap('kDel',delClip);tap('kRedo',redo);tap('kRev',()=>shuttle(-1));tap('kFwd',()=>shuttle(1));tap('bMemo',()=>openMemo());tap('bIn',()=>zoom(1.6));tap('bOut',()=>zoom(1/1.6));
 function zoom(k){ppf=Math.max(.002,Math.min(8,ppf*k));dirty=true}
 const pt=new Map();let gap=0,acc=0,moved=0;
 C.addEventListener('pointerdown',e=>{C.setPointerCapture(e.pointerId);pt.set(e.pointerId,e.clientX);acc=pos;moved=0;gap=0;stop()});
 C.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId);pt.set(e.pointerId,e.clientX);if(pt.size==2){const[a,b]=[...pt.values()],g=Math.abs(a-b);if(gap)zoom(g/gap);gap=g;moved=99;return}moved+=Math.abs(e.clientX-o);acc=Math.max(0,Math.min(total-1,acc-(e.clientX-o)/ppf));if(moved>4){pos=Math.round(acc);show()}});
 const up=e=>{if(!pt.delete(e.pointerId))return;gap=0;if(moved<=4&&e.type=='pointerup'){const b=C.getBoundingClientRect(),p=Math.round(pos+(e.clientX-b.left-W/2)/ppf);sel=p>=0&&p<total&&(e.clientY-b.top>HH*.34||L[segAt(p)].c<0)?segAt(p):-1;pos=Math.max(0,Math.min(total-1,p));show()}save()};C.addEventListener('pointerup',up);C.addEventListener('pointercancel',up);
-addEventListener('keydown',e=>{if(!P||!$('edit').hidden||!$('exp').hidden)return;const k=e.key.toLowerCase();if((e.metaKey||e.ctrlKey)&&k=='z')undo();else if((e.metaKey||e.ctrlKey)&&k=='k')split();else if(e.metaKey||e.ctrlKey)return;else if(k=='q')trimPrev();else if(k=='w')split();else if(k=='e')trimNext();else if(k=='a')shuttle(-1);else if(k=='s')stop();else if(k=='d')shuttle(1);else if(k==' ')toggle();else if(k=='delete'||k=='backspace')delClip();else if(k=='m')openMemo();else if(k=='arrowleft'||k=='arrowright'){stop();pos=Math.max(0,Math.min(total-1,pos+(k=='arrowleft'?-1:1)));show()}else return;e.preventDefault()});
+addEventListener('keydown',e=>{if(!P||!$('edit').hidden||!$('exp').hidden)return;const k=e.key.toLowerCase();if((e.metaKey||e.ctrlKey)&&k=='z')e.shiftKey?redo():undo();else if((e.metaKey||e.ctrlKey)&&k=='k')split();else if(e.metaKey||e.ctrlKey)return;else if(k=='q')trimPrev();else if(k=='w')split();else if(k=='e')trimNext();else if(k=='a')shuttle(-1);else if(k=='s')toggle();else if(k=='d')shuttle(1);else if(k==' ')toggle();else if(k=='delete'||k=='backspace')delClip();else if(k=='m')openMemo();else if(k=='arrowleft'||k=='arrowright'){stop();pos=Math.max(0,Math.min(total-1,pos+(k=='arrowleft'?-1:1)));show()}else return;e.preventDefault()});
 addEventListener('pagehide',()=>P&&save());document.addEventListener('visibilitychange',()=>{if(document.hidden&&P)stop()});document.addEventListener('gesturestart',e=>e.preventDefault());
 // ---------- opening ----------
 function fresh(){nextId=1;S={segs:P.clips.map((c,i)=>({c:i,i:0,o:c.n})),memos:P.memos.map(m=>({id:nextId++,...m}))};pos=0}
